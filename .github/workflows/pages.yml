@@ -27,9 +27,12 @@ jobs:
           version="$(awk '/^name = "wasm-bindgen"$/{ getline; gsub(/version = "|"/, ""); print; exit }' Cargo.lock)"
           cargo install wasm-bindgen-cli --version "$version" --locked
       - run: tools/build_web.sh --harden --features "web"
+      - run: |
+          SITE_DIR=$(dirname "$(find web-output -name index.html | head -n 1)")
+          echo "SITE_DIR=$SITE_DIR" >> "$GITHUB_ENV"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web-output/web/site
+          path: ${{ env.SITE_DIR }}
       - id: deployment
         uses: actions/deploy-pages@v4
