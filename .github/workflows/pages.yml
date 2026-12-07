@@ -1,0 +1,35 @@
+name: Deploy Website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          cache-key: web
+          target: wasm32-unknown-unknown
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang llvm libc++-dev
+      - run: |
+          version="$(awk '/^name = "wasm-bindgen"$/{ getline; gsub(/version = "|"/, ""); print; exit }' Cargo.lock)"
+          cargo install wasm-bindgen-cli --version "$version" --locked
+      - run: tools/build_web.sh --harden --features "web"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web-output/web/site
+      - id: deployment
+        uses: actions/deploy-pages@v4
