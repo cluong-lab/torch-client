@@ -1,12 +1,26 @@
+const proxyUrl = (u) => {
+  if (typeof u === 'string' && (u.includes('mojang.com') || u.includes('minecraft.net') || u.includes('minecraftservices.com'))) {
+    return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u);
+  }
+  return u;
+};
+
 const _origFetch = self.fetch;
 self.fetch = function(input, init) {
-  let url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-  if (url.includes('mojang.com') || url.includes('minecraft.net') || url.includes('minecraftservices.com')) {
-    const proxied = 'https://corsproxy.io?' + encodeURIComponent(url);
-    input = typeof input === 'string' ? proxied : new Request(proxied, input);
+  if (typeof input === 'string') {
+    input = proxyUrl(input);
+  } else if (input && input.url) {
+    const p = proxyUrl(input.url);
+    if (p !== input.url) input = new Request(p, input);
   }
   return _origFetch.call(this, input, init);
 };
+
+const _origOpen = XMLHttpRequest.prototype.open;
+XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+  return _origOpen.call(this, method, proxyUrl(url), ...rest);
+};
+
 import init, { start_mesh_worker } from "./torch-client.js";
 
 const queued = [];
