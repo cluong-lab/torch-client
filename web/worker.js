@@ -1,3 +1,12 @@
+const _origFetch = self.fetch;
+self.fetch = function(input, init) {
+  let url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+  if (url.includes('mojang.com') || url.includes('minecraft.net') || url.includes('minecraftservices.com')) {
+    const proxied = 'https://corsproxy.io?' + encodeURIComponent(url);
+    input = typeof input === 'string' ? proxied : new Request(proxied, input);
+  }
+  return _origFetch.call(this, input, init);
+};
 import init, { start_mesh_worker } from "./torch-client.js";
 
 const queued = [];
