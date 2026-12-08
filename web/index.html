@@ -1,7 +1,18 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Torch Client</title>
+<title>Torch Client</title><script>
+const _origFetch = window.fetch;
+window.fetch = function(input, init) {
+  let url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+  if (url.includes('mojang.com') || url.includes('minecraft.net') || url.includes('minecraftservices.com')) {
+    const proxied = 'https://corsproxy.io/?' + encodeURIComponent(url);
+    input = typeof input === 'string' ? proxied : new Request(proxied, input);
+  }
+  return _origFetch.call(this, input, init);
+};
+</script>
+
 
 <meta name="description" content="Unofficial Minecraft client to play in your browser">
 <meta property="og:title" content="Torch Client">
