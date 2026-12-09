@@ -26,7 +26,7 @@ jobs:
       - run: |
           version="$(awk '/^name = "wasm-bindgen"$/{ getline; gsub(/version = "|"/, ""); print; exit }' Cargo.lock)"
           cargo install wasm-bindgen-cli --version "$version" --locked
-      - run: tools/build_web.sh --harden --no-default-features --features "clickgui"
+      - run: tools/build_web.sh --harden --no-default-features --features "web,click_gui,multiversion,full_font,skins,resourcepacks,hud_editor,tutorial,online_mode,microsoft_web,render_scale"
       - run: |
           SITE_DIR=$(dirname "$(find web-output -name index.html | head -n 1)")
           echo "SITE_DIR=$SITE_DIR" >> "$GITHUB_ENV"
